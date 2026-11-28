@@ -83,7 +83,7 @@ export function Home({ theme, setTheme }: { theme: 'dark' | 'light'; setTheme: (
         <section className="home-section">
           <h3>Recent</h3>
           {cloud.map((d) => (
-            <div key={d.id} className="doc-row" onClick={() => (location.hash = `#/d/c_${d.id}`)} role="link" tabIndex={0}>
+            <div key={d.id} className="doc-row" onClick={() => (location.hash = `#/d/c_${d.id}`)} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' && e.currentTarget === e.target) location.hash = `#/d/c_${d.id}`; }}>
               <span className="pill"><span className="dot" />Cloud</span>
               <b>{d.title}</b>
               <span className="label">{d.role} · {d.owner_name}</span>
@@ -91,7 +91,7 @@ export function Home({ theme, setTheme }: { theme: 'dark' | 'light'; setTheme: (
             </div>
           ))}
           {docs.filter((d) => !d.id.startsWith('c_')).map((d) => (
-            <div key={d.id} className="doc-row" onClick={() => (location.hash = d.cloud ? `#/d/c_${d.cloud.serverId}` : `#/d/${d.id}`)} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && (location.hash = `#/d/${d.id}`)}>
+            <div key={d.id} className="doc-row" onClick={() => (location.hash = d.cloud ? `#/d/c_${d.cloud.serverId}` : `#/d/${d.id}`)} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' && e.currentTarget === e.target) location.hash = d.cloud ? `#/d/c_${d.cloud.serverId}` : `#/d/${d.id}`; }}>
               <span className="pill">{d.cloud ? 'Moved to cloud' : 'This device'}</span>
               <b>{d.title}</b>
               <span className="label">{d.slides} slides · {new Date(d.updated).toLocaleString()}</span>
