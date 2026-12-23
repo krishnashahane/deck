@@ -24,6 +24,12 @@ describe('configuration', () => {
     expect(c.secureCookies).toBe(true);
   });
 
+  it('enables the AI provider only with an explicit model', () => {
+    expect(loadConfig({} as NodeJS.ProcessEnv).ai.provider).toBe('none');
+    expect(() => loadConfig({ ANTHROPIC_API_KEY: 'k' } as NodeJS.ProcessEnv)).toThrow(/DECK_AI_MODEL/);
+    expect(loadConfig({ ANTHROPIC_API_KEY: 'k', DECK_AI_MODEL: 'm' } as NodeJS.ProcessEnv).ai).toEqual({ provider: 'anthropic', model: 'm' });
+  });
+
   it('rejects malformed values instead of silently using NaN', () => {
     expect(() => loadConfig({ PORT: 'abc' } as NodeJS.ProcessEnv)).toThrow(/PORT/);
     expect(() => loadConfig({ DECK_AUTH_RATE: '0' } as NodeJS.ProcessEnv)).toThrow(/DECK_AUTH_RATE/);

@@ -1,39 +1,80 @@
 # DECK
 
-A secure, collaborative presentation editor. Design slides on a precise canvas, animate them, present with a presenter view, work together in real time, and open and save ECMA-376 Open XML presentations (`.pptx`).
+**Local-first slides, built for teams.**
 
-- **Local-first.** Every presentation is a CRDT document saved to the browser's IndexedDB on every change, with automatic local snapshots that restore a document if browser storage is lost. Works offline and survives crashes and reloads.
-- **Collaborative.** Optional server adds accounts, sharing, roles, comments, version history and live multi-user editing over authenticated WebSockets.
-- **Interoperable.** `.pptx` import and export with an explicit import report — nothing is dropped silently.
-- **Secure by design.** Hostile-file defences, strict CSP, CSRF protection, server-side authorisation, hashed credentials, MFA, audit log.
+DECK is a secure, collaborative presentation editor that runs in the browser. Design slides on a precise canvas, animate them, present with a full presenter view, edit together in real time, and open and save PowerPoint (`.pptx`) files — all without your work ever being held hostage by a server.
 
-## Quick start (development)
+**[Try the live demo →](https://deck-silk-beta.vercel.app)** (local mode: your presentations stay in your browser)
 
-Requirements: Node.js ≥ 22.19 and PostgreSQL ≥ 14.
+---
+
+## Why DECK
+
+- **Local-first.** Every presentation is a CRDT document saved to IndexedDB on every change, with automatic snapshots that restore your work if browser storage is wiped. Works offline and survives crashes and reloads.
+- **Collaborative when you want it.** Add the optional server for accounts, sharing, roles, comments, version history and live multi-user editing over authenticated WebSockets.
+- **Interoperable.** `.pptx` / `.potx` import and `.pptx` export, with an explicit import report — nothing is dropped silently.
+- **Secure by design.** Hostile-file defences, a strict Content Security Policy, CSRF protection, server-side authorisation, scrypt-hashed passwords, TOTP MFA and an audit log.
+
+## Features
+
+| Area | What you get |
+|---|---|
+| **Slides** | Create, duplicate, reorder (drag & drop, multi-select), hide, sections, speaker notes, outline view, full-screen slide sorter |
+| **Content** | Rich text, 14 shapes, smart connectors, images (crop, mask, alt text), tables, 7 chart types with a data editor, LaTeX equations, video/audio, web and slide links |
+| **Arrange** | Group, align, distribute, z-order, lock, rotate, smart guides with spacing labels, snapping, grid, zoom & pan |
+| **Editing** | Deck-wide find & replace (⌘F / ⇧⌘H) with one-step undo, format painter, right-click menus |
+| **Design** | 8 themes, 9 layout masters, brand kits, gradient and image backgrounds, shadows, 7 ready-made templates, 5 bundled open-licence fonts |
+| **Motion** | Entrance, exit, emphasis and motion-path animations with a timeline editor; fade, push, wipe, cover, zoom, split, flip and smart-move transitions |
+| **Presenting** | Full-screen show, presenter view (notes, next slide, timers), laser pointer, pen, black/white screen, recording to WebM |
+| **Files** | Export to `.pptx`, PDF/print and native `.deck`; import `.pptx`, `.potx` and `.deck` |
+| **Teams** *(server)* | Real-time co-editing with presence, comments & replies, versions, owner/editor/commenter/viewer roles, expiring share links |
+| **AI assistant** | On-device helpers out of the box; an optional server-side provider for outlines, rewrites, speaker notes and deck reviews — consent-gated, returned as reviewable proposals |
+
+**Not yet supported:** native Keynote (`.key`) read/write (use `.pptx` to move between apps), font embedding in exported `.pptx`, S3 object storage (assets live inside documents), and tuned right-to-left text layout. Element-by-element file-format behaviour is documented in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
+## Quick start
+
+**Requirements:** Node.js ≥ 22.19. PostgreSQL ≥ 14 is only needed for the optional server.
 
 ```bash
+git clone https://github.com/krishnashahane/deck.git
+cd deck
 npm install
-# PostgreSQL: point DATABASE_URL at an empty database (default postgres://deck@localhost:5439/deck)
-npm run dev:server        # API + sync on :8787
 npm run dev:web           # editor on http://localhost:5173
 ```
 
-The editor works without the server (local mode: everything except accounts, sharing and server-side AI).
+That is all you need for local mode — everything works except accounts, sharing and the server-side AI provider.
 
-## Hosted demo
-
-The editor is deployed as a static, local-first app at https://deck-silk-beta.vercel.app (documents stay in the visitor's browser). Accounts, sharing and live collaboration require the Node + PostgreSQL server — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-## Tests
+### With the collaboration server
 
 ```bash
-npm test                  # unit + integration (core, file formats, security, server, collaboration) — needs Postgres (deck_test DB)
-npm run test:e2e          # Playwright end-to-end in Chromium (starts its own servers)
+createdb deck                                  # any PostgreSQL ≥ 14 you control
+export DATABASE_URL=postgres://USER@localhost:5432/deck
+npm run dev:server        # API + sync on http://localhost:8787
+npm run dev:web           # editor on http://localhost:5173 (proxies /api and /sync)
+```
+
+The database schema is created automatically on start-up.
+
+## Deployment
+
+- **Static (local-first) build** — what the live demo runs: `VITE_DECK_STATIC=1 npm run build`, then serve `apps/web/dist`. The included `vercel.json` sets this up, including security headers.
+- **Full server** — Node + PostgreSQL, directly or with the included `Dockerfile` and `docker-compose.yml`.
+
+Configuration variables, production checks and Docker instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In production the server refuses to start on missing or insecure settings rather than falling back to development defaults.
+
+## Testing
+
+```bash
+npm test                  # unit + integration tests (needs a deck_test PostgreSQL database)
+npm run test:e2e          # Playwright end-to-end tests in Chromium (run `npx playwright install chromium` once)
 npm run typecheck
 npm run audit             # npm dependency audit
 ```
 
-Current results: **64 unit/integration tests** and **13 end-to-end tests** pass (e2e suite green on repeated runs); `npm audit` reports 0 vulnerabilities.
+By default tests use `postgres://deck@localhost:5439/deck_test`; set `DECK_TEST_DATABASE_URL` to use another database.
+
+Current results: **69 unit/integration tests** and **13 end-to-end tests** pass.
 
 ## Project layout
 
@@ -44,35 +85,16 @@ Current results: **64 unit/integration tests** and **13 end-to-end tests** pass 
 | `apps/server` | Express + PostgreSQL API, authentication, RBAC, sharing, comments, versions, Yjs sync server, AI proxy |
 | `e2e` | Playwright end-to-end tests |
 | `scripts` | Interoperability helpers |
-| `docs` | Architecture, security report, compatibility matrix, deployment, reverse-engineering notes |
+| `docs` | Architecture, security, compatibility, deployment and interoperability notes |
 
-## Capability status
+## Documentation
 
-Legend: ✅ implemented & tested · 🟡 partially supported · ⚪ implemented, not independently verified · ⏸ deferred · ⛔ blocked
+- [Architecture](docs/ARCHITECTURE.md) — how the editor, document model, sync and file formats fit together
+- [Security](docs/SECURITY.md) — threat model and the defences in place
+- [Compatibility](docs/COMPATIBILITY.md) — element-by-element `.pptx` behaviour
+- [Deployment](docs/DEPLOYMENT.md) — configuration, production and Docker
+- [Interoperability notes](docs/REVERSE-ENGINEERING.md) — how `.key` interoperability was approached
 
-| Area | Capability | Status |
-|---|---|---|
-| Slides | Create, duplicate, delete, reorder (drag & drop, multi-select), hidden slides, sections, notes, outline view | ✅ |
-| Content | Text, rich text runs, shapes (14), lines/connectors that follow objects, images (crop, mask, alt text), tables, charts (7 kinds, data editor), equations (LaTeX), video/audio, hyperlinks (web & slide) | ✅ (e2e covers shapes, tables, charts, text; others unit/manual) |
-| Arrange | Group/ungroup, align, distribute, z-order, lock, rotation, resize with aspect lock, smart guides with spacing labels, snapping, grid, zoom & pan, right-click menus | ✅ (manual + unit; right-click e2e) |
-| Editing | Deck-wide find & replace (text runs, tables, charts, notes, alt text; match case, whole word; one-step undo), format painter (copy/paste style, sticky mode), full-screen slide sorter (drag, keyboard reorder, multi-select) | ✅ (unit + e2e) |
-| Typography | Fonts (5 bundled OFL families + system), sizes, weight, italic, underline, strike, colour, highlight, alignment, line height, letter spacing, bullets/numbering with levels, text effects, shrink-to-fit, Unicode/RTL text | 🟡 RTL layout not specifically tuned |
-| Design | 8 themes, 9 layout masters, re-theming, brand kits, backgrounds (solid/gradient/image), gradient fills, shadows, 7 professional templates | ✅ |
-| Animation | Entrance/exit/emphasis/motion-path effects, click/with/after sequencing, delays, durations, easing, trigger objects, timeline editor, previews | ✅ |
-| Transitions | Fade, push, wipe, cover, zoom, split, flip, smart move (object matching), auto-advance | ✅ (fade/push e2e; others manual) |
-| Presenting | Full-screen show, keyboard control, presenter view (notes, next slide, timers), laser pointer, pen, black/white screen, recording to WebM | ✅ show & keyboard (e2e); ⚪ recording, presenter window sync |
-| Export | `.pptx`, PDF/print (one page per slide), native `.deck` | ✅ |
-| Import | `.pptx`/`.potx` with import report; `.deck` | ✅ |
-| `.key` | Native read/write | ⏸ (see compatibility matrix; interop via `.pptx`) |
-| Collaboration | Real-time co-editing, presence/cursors, comments & replies, versions, offline + resync | ✅ |
-| Accounts | Register, login, scrypt hashing, TOTP MFA, sessions list/revoke, password recovery, personal security activity log | ✅ (email delivery needs an operator-configured relay) |
-| Sharing | Owner/editor/commenter/viewer, invites, expiring revocable links, owner-only access activity log | ✅ |
-| AI | On-device heuristics; server-side provider with consent, schema-validated proposals, fact flags | ✅ heuristics & server guards; ⚪ live provider call (needs API key) |
-| Storage | PostgreSQL document store; S3-compatible object storage | ✅ Postgres; ⏸ S3 (assets live inside documents) |
-| Font embedding in `.pptx` | | ⏸ |
+## Licences of bundled assets
 
-See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for element-by-element file-format behaviour and [docs/SECURITY.md](docs/SECURITY.md) for the security report.
-
-## Licence of bundled assets
-
-Fonts: Inter, Space Grotesk, Fraunces, Playfair Display, JetBrains Mono — SIL Open Font License 1.1. Icons are original to DECK.
+Fonts: Inter, Space Grotesk, Fraunces, Playfair Display and JetBrains Mono — SIL Open Font License 1.1. Icons are original to DECK.

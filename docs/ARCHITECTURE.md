@@ -50,7 +50,7 @@ Import walks the package through `SafeZip`/safe XML, resolves relationships, the
 Express with JSON APIs under `/api`, a WebSocket endpoint at `/sync/:docId`, PostgreSQL for users, sessions, documents (Y state), members, links, comments, versions and the audit log. The server also serves the built web app in production. See `SECURITY.md`.
 
 ## AI layer
-Provider-independent interface in the client (`lib/ai.ts`): an on-device heuristic provider and a server provider. The server provider calls the Anthropic Messages API with structured JSON output, refusal fallbacks enabled and a server-owned system prompt. Results are proposals shown as diffs; accepting applies them as a normal undoable change.
+Provider-independent interface in the client (`lib/ai.ts`): an on-device heuristic provider and a server provider. The server provider calls a hosted LLM API with structured JSON output, refusal fallbacks enabled and a server-owned system prompt. Results are proposals shown as diffs; accepting applies them as a normal undoable change.
 
 ## Performance
 

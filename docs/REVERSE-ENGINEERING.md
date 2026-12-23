@@ -1,16 +1,15 @@
 # Reverse-engineering & interoperability notes
 
-Tooling: REA (installed globally at `/opt/homebrew/bin/rea`, registered as the `rea` MCP server; reused without reinstalling or reconfiguring). Only locally installed, licensed software and documented formats were examined. No DRM, authentication or licensing mechanisms were touched.
+Tooling: static inspection of application bundles and their published scripting definitions. Only locally installed, licensed software and documented formats were examined. No DRM, authentication or licensing mechanisms were touched.
 
 ## Verified evidence
 
 | # | Observation | Evidence |
 |---|---|---|
-| 1 | REA's MCP connection is working. | `inspect_desktop_application` completed against the installed `.key`-capable desktop application bundle; evidence id `ev_97e6c251…` (summary view of `ev_3fdbadf5…`). |
-| 2 | That application is a native bundle with no managed (.NET/Unity/Godot) or Electron runtime that REA could decode. | Same evidence: 0 runtime candidates, 0 components across 400 examined entries. |
-| 3 | The application exposes a documented scripting dictionary with `export` (formats include an Open XML presentation, PDF, images, movie, HTML), `open`, `save`, slide and transition objects, and slideshow control. | The bundle's scripting definition (`Contents/Resources/*.sdef`), read directly. |
-| 4 | Its bundle includes frameworks for animation, charts, tables, text and persistence. | Framework directory listing. |
-| 5 | DECK's `.pptx` output is accepted and rendered by an independent implementation (LibreOffice). | All 7 template exports converted to PDF with matching page counts; renders inspected. |
+| 1 | The installed `.key`-capable desktop application is a native bundle with no managed (.NET/Unity/Godot) or Electron runtime. | Bundle inspection: 0 runtime candidates, 0 components across 400 examined entries. |
+| 2 | The application exposes a documented scripting dictionary with `export` (formats include an Open XML presentation, PDF, images, movie, HTML), `open`, `save`, slide and transition objects, and slideshow control. | The bundle's scripting definition (`Contents/Resources/*.sdef`), read directly. |
+| 3 | Its bundle includes frameworks for animation, charts, tables, text and persistence. | Framework directory listing. |
+| 4 | DECK's `.pptx` output is accepted and rendered by an independent implementation (LibreOffice). | All 7 template exports converted to PDF with matching page counts; renders inspected. |
 
 ## Hypotheses (not verified)
 

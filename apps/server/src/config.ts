@@ -30,6 +30,14 @@ function url(value: string, key: string, protocols: string[]): string {
   return value;
 }
 
+function aiConfig(env: NodeJS.ProcessEnv): Config['ai'] {
+  const enabled = Boolean(env.ANTHROPIC_API_KEY) || env.DECK_AI_PROVIDER === 'anthropic';
+  if (!enabled) return { provider: 'none', model: '' };
+  const model = env.DECK_AI_MODEL?.trim();
+  if (!model) throw new ConfigError('DECK_AI_MODEL is required when the AI provider is enabled');
+  return { provider: 'anthropic', model };
+}
+
 export function loadConfig(env = process.env): Config {
   const production = env.NODE_ENV === 'production';
   if (production) {
@@ -56,7 +64,7 @@ export function loadConfig(env = process.env): Config {
     production,
     staticDir: env.DECK_STATIC_DIR ?? null,
     maxDocBytes: int(env, 'DECK_MAX_DOC_BYTES', 200 * 1024 * 1024, 1024 * 1024, 2 * 1024 * 1024 * 1024),
-    ai: { provider: env.ANTHROPIC_API_KEY || env.DECK_AI_PROVIDER === 'anthropic' ? 'anthropic' : 'none', model: env.DECK_AI_MODEL ?? 'claude-opus-5-5' },
+    ai: aiConfig(env),
     mailWebhook,
     limits: { authPerMinute: int(env, 'DECK_AUTH_RATE', 30, 1, 100_000), apiPerMinute: int(env, 'DECK_API_RATE', 600, 1, 1_000_000) },
   };

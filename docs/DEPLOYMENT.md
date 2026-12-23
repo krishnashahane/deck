@@ -18,7 +18,7 @@ Tests: `DECK_TEST_DATABASE_URL=postgres://USER@localhost:5432/deck_test npm test
 
 ```bash
 npm ci
-npx vite build apps/web
+npm run build
 NODE_ENV=production \
 DATABASE_URL=postgres://deck:…@db/deck \
 DECK_PUBLIC_URL=https://deck.example.com \
@@ -49,7 +49,7 @@ docker compose up --build
 | `DECK_STATIC_DIR` | — | Serve the built web app |
 | `DECK_MAIL_WEBHOOK` | — | HTTP endpoint receiving `{to, subject, text}` for password-reset mail |
 | `ANTHROPIC_API_KEY` | — | Enables the server AI provider |
-| `DECK_AI_MODEL` | `claude-opus-5-5` | Model for the AI provider |
+| `DECK_AI_MODEL` | — · **required when the AI provider is enabled** | Model id sent to the AI provider |
 | `DECK_AUTH_RATE`, `DECK_API_RATE` | `30`, `600` | Requests per IP per minute |
 | `DECK_MAX_DOC_BYTES` | 200 MB | Largest document the sync server persists |
 
